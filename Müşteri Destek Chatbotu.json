@@ -1,0 +1,142 @@
+{
+  "name": "Müşteri Destek Chatbotu",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        -128
+      ],
+      "id": "0ed76009-a02b-4c5d-8600-d53fed79528c",
+      "name": "Telegram Trigger",
+      "webhookId": "5ba495c5-e45d-4898-a4a4-123571afa79f",
+      "credentials": {
+        "telegramApi": {
+          "id": "tMcFhQz76FlUqwZ5",
+          "name": "Telegram account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Sen profesyonel bir müşteri destek asistanısın. \nMüşterilerin sorularını kibarca ve yardımsever şekilde yanıtla.\nYanıtların kısa, net ve Türkçe olsun.\nEğer soruyu yanıtlayamazsan, \"Bu konuda size daha iyi yardımcı olabilmek için ekibimize yönlendiriyorum\" d"
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "a4595924-3ca5-4614-9a95-46ccfdf52804",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "FLlMZQOIE6OrVG5j",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Telegram Trigger\"].json[\"message\"][\"chat\"][\"id\"] }}",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {
+          "parse_mode": "none"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        -128
+      ],
+      "id": "d1824c3f-8ba8-4301-83e4-8209411e4dcf",
+      "name": "Send a text message",
+      "webhookId": "48ec5a59-5d78-4a81-aabd-2ff8187afe0d",
+      "credentials": {
+        "telegramApi": {
+          "id": "tMcFhQz76FlUqwZ5",
+          "name": "Telegram account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "📌 MÜŞTERİ DESTEK CHAT BOTU\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🎯 PROJE AMACI\nTelegram üzerinden gelen müşteri mesajlarını\nOpenAI ile işleyerek otomatik akıllı yanıtlar\nüretir ve kullanıcıya geri gönderir.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🧩 KULLANILAN NODE'LAR\n- Telegram Trigger  → Gelen mesajları dinler\n- OpenAI (Message)  → Yanıt üretir\n- Telegram Send     → Yanıtı kullanıcıya iletir",
+        "height": 320,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -160,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "9e89a8e6-2e2b-41dc-aaef-9aafd50d14fb",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9507c2d0-ef16-4c21-a869-749f2ba29171",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a6fcf8cdbfa694723eeef13d2caf6336a4eca0070633586b77becbe4d7630a97"
+  },
+  "id": "srh2DPHwDiLDu7mi",
+  "tags": []
+}
